@@ -15,7 +15,7 @@
 <link rel="preload" href="fonts/AlfaSlabOne-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-cor="capa">
+<body data-cor="capa" data-versao="casal">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -58,6 +58,7 @@
             <path d="M110 18 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1Z"/>
             <path d="M252 16 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1Z"/>
           </g>
+          <g class="capa-casal">
           <!-- ela, olhando para a direita -->
           <g class="perfil">
             <path fill="currentColor" d="M100 98 C125 96 142 112 143 132 L145 144 L158 162 L147 167 C151 172 150 175 146 177 C149 180 149 185 144 188 C146 196 141 204 130 206 C124 207 120 210 120 218 L122 236 C140 242 156 248 166 270 L26 270 C30 250 56 240 76 234 L80 220 C62 210 52 190 54 160 C55 124 74 100 100 98Z"/>
@@ -92,11 +93,47 @@
               <path d="M50 256 L60 246 M140 256 L130 246"/>
             </g>
           </g>
+          </g>
+          <!-- dupla: as duas máscaras do teatro -->
+          <g class="capa-dupla">
+            <g transform="translate(128 188) rotate(-12)">
+              <path fill="currentColor" d="M-58 -64 C-20 -80 20 -80 58 -64 C64 -6 46 52 0 74 C-46 52 -64 -6 -58 -64Z"/>
+              <g fill="var(--papel)">
+                <path d="M-40 -22 C-32 -36 -14 -36 -8 -22 C-16 -27 -32 -27 -40 -22Z"/>
+                <path d="M40 -22 C32 -36 14 -36 8 -22 C16 -27 32 -27 40 -22Z"/>
+                <path d="M-32 12 C-20 44 20 44 32 12 C14 22 -14 22 -32 12Z"/>
+              </g>
+              <g fill="none" stroke="var(--papel)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M-42 -42 C-32 -52 -18 -52 -10 -44"/><path d="M42 -42 C32 -52 18 -52 10 -44"/>
+                <path d="M0 -14 L-4 2 L4 2"/>
+              </g>
+            </g>
+            <g transform="translate(234 192) rotate(12)">
+              <path fill="currentColor" stroke="var(--papel)" stroke-width="5" d="M-58 -64 C-20 -80 20 -80 58 -64 C64 -6 46 52 0 74 C-46 52 -64 -6 -58 -64Z"/>
+              <g fill="var(--papel)">
+                <path d="M-40 -18 C-32 -30 -14 -32 -8 -26 C-16 -14 -32 -12 -40 -18Z"/>
+                <path d="M40 -18 C32 -30 14 -32 8 -26 C16 -14 32 -12 40 -18Z"/>
+                <path d="M-28 38 C-16 14 16 14 28 38 C14 30 -14 30 -28 38Z"/>
+              </g>
+              <g fill="none" stroke="var(--papel)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M-42 -36 C-30 -38 -18 -42 -10 -50"/><path d="M42 -36 C30 -38 18 -42 10 -50"/>
+                <path d="M-30 -8 C-30 0 -32 6 -34 10"/><path d="M0 -14 L-4 4 L4 4"/>
+              </g>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+              <path d="M66 140 C44 150 40 176 22 186"/><path d="M70 152 C54 168 56 190 36 206"/>
+              <path d="M296 150 C318 160 322 186 340 196"/><path d="M292 162 C308 178 306 200 326 216"/>
+            </g>
+          </g>
         </g>
       </svg>
     </figure>
     <p class="capa-peleja"><em>Estrelando</em> <b class="n-ela">Ela</b> <em>e</em> <b class="n-ele">Ele</b></p>
     <p class="capa-clima" id="capa-clima"></p>
+    <div class="versao" role="group" aria-label="Quem vai jogar">
+      <button type="button" data-versao="casal" aria-pressed="true">Casal</button>
+      <button type="button" data-versao="dupla" aria-pressed="false">Dupla</button>
+    </div>
     <div class="acoes">
       <button class="chapa" data-acao="sortear">Sortear cena</button>
       <div class="acoes-linha">
@@ -117,8 +154,8 @@
       <fieldset class="bloco">
         <legend>Quem joga</legend>
         <div class="nomes">
-          <label><span>Ela</span><input id="nome-ela" maxlength="14" autocomplete="off" placeholder="Ela"></label>
-          <label><span>Ele</span><input id="nome-ele" maxlength="14" autocomplete="off" placeholder="Ele"></label>
+          <label><span id="rot-ela">Ela</span><input id="nome-ela" maxlength="14" autocomplete="off" placeholder="Ela"></label>
+          <label><span id="rot-ele">Ele</span><input id="nome-ele" maxlength="14" autocomplete="off" placeholder="Ele"></label>
         </div>
       </fieldset>
       <fieldset class="bloco">
@@ -305,6 +342,7 @@
 </main>
 
 <script src="cenas.js"></script>
+<script src="cenas-dupla.js"></script>
 <script src="gravuras.js"></script>
 <script src="app.js"></script>
 </body>

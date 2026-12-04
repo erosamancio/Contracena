@@ -122,6 +122,107 @@ const GRAVURAS = {
       <path d="M62 92 C80 104 120 104 138 92"/><path d="M80 104 C92 110 108 110 120 104"/>
       <path d="M100 86 V96"/>
     </g>`,
+
+  // ── modo Dupla ──
+
+  // geladeira com etiqueta
+  ape: `
+    <g fill="currentColor">
+      <rect x="68" y="16" width="64" height="106"/>
+      <rect x="72" y="122" width="8" height="6"/><rect x="120" y="122" width="8" height="6"/>
+      <path d="M36 30 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z"/>
+      <path d="M160 92 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1Z"/>
+      <path d="M150 112 H170 V122 C170 126 150 126 150 122Z"/>
+      <rect x="148" y="108" width="24" height="4"/>
+    </g>
+    <g ${CORTE}>
+      <path d="M68 50 H132"/>
+      <path d="M122 26 V42"/><path d="M122 60 V88"/>
+      <rect x="80" y="64" width="30" height="16"/>
+      <path d="M85 70 H105 M85 75 H98"/>
+      <circle cx="88" cy="32" r="5"/>
+      <path d="M76 100 L84 108 M92 100 L100 108 M108 100 L116 108"/>
+      <path d="M155 116 H165"/>
+    </g>`,
+
+  // sino de balcão
+  balcao: `
+    <g fill="currentColor">
+      <path d="M54 100 C54 60 146 60 146 100Z"/>
+      <rect x="42" y="100" width="116" height="10"/>
+      <rect x="96" y="48" width="8" height="12"/>
+      <rect x="86" y="42" width="28" height="7"/>
+      <rect x="22" y="116" width="156" height="9"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+      <path d="M52 58 L40 48"/><path d="M148 58 L160 48"/>
+      <path d="M44 74 L28 72"/><path d="M156 74 L172 72"/>
+      <path d="M70 36 L64 26"/><path d="M130 36 L136 26"/>
+    </g>
+    <g ${CORTE}>
+      <path d="M68 92 C70 78 82 70 96 68"/>
+      <path d="M48 105 H152"/>
+      <path d="M30 120 L36 118 M60 120 L66 118 M90 120 L96 118 M120 120 L126 118 M150 120 L156 118"/>
+    </g>`,
+
+  // saco de dinheiro
+  plano: `
+    <g fill="currentColor">
+      <path d="M100 50 C70 54 50 82 52 104 C54 120 74 128 100 128 C126 128 146 120 148 104 C150 82 130 54 100 50Z"/>
+      <path d="M86 52 L78 30 C90 38 110 38 122 30 L114 52Z"/>
+      <rect x="82" y="47" width="36" height="8"/>
+      <path d="M36 32 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z"/>
+      <path d="M160 30 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1Z"/>
+      <ellipse cx="164" cy="118" rx="12" ry="4"/><ellipse cx="164" cy="111" rx="12" ry="4"/>
+      <ellipse cx="36" cy="120" rx="12" ry="4"/>
+    </g>
+    <g ${CORTE}>
+      <path d="M112 80 C108 72 90 72 89 82 C88 92 112 90 111 102 C110 112 90 112 87 104"/>
+      <path d="M100 68 V116"/>
+      <path d="M90 40 L94 48 M110 40 L106 48"/>
+      <path d="M62 104 C64 114 72 120 82 122"/>
+    </g>`,
+
+  // microfone de rádio
+  noar: `
+    <g fill="currentColor">
+      <path d="M78 44 C78 16 122 16 122 44 V64 C122 92 78 92 78 64Z"/>
+      <rect x="96" y="96" width="8" height="18"/>
+      <path d="M68 124 C68 110 132 110 132 124Z"/>
+      <rect x="40" y="124" width="120" height="5"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+      <path d="M66 58 C66 100 134 100 134 58"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+      <path d="M48 36 C40 46 40 62 48 72"/><path d="M152 36 C160 46 160 62 152 72"/>
+      <path d="M34 28 C22 44 22 64 34 80"/><path d="M166 28 C178 44 178 64 166 80"/>
+    </g>
+    <g ${CORTE}>
+      <path d="M84 34 H116 M82 44 H118 M82 54 H118 M82 64 H118 M84 74 H116"/>
+      <path d="M100 24 V84"/>
+    </g>`,
+
+  // ilha com coqueiro
+  perdidos: `
+    <g fill="currentColor">
+      <circle cx="48" cy="38" r="12"/>
+      <path d="M36 114 C58 92 142 92 164 114Z"/>
+      <path d="M104 102 C110 80 114 60 106 40 L113 39 C122 60 118 82 112 102Z"/>
+      <path d="M109 40 C92 26 68 30 56 46 C74 38 92 38 109 43Z"/>
+      <path d="M109 40 C126 24 150 28 162 46 C144 38 126 38 109 43Z"/>
+      <path d="M109 40 C100 20 82 14 68 18 C84 22 98 30 107 43Z"/>
+      <path d="M109 40 C120 20 138 16 150 20 C134 24 120 32 111 43Z"/>
+      <circle cx="104" cy="47" r="4.5"/><circle cx="114" cy="48" r="4.5"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+      <path d="M22 122 C32 117 42 127 52 122 C62 117 72 127 82 122 C92 117 102 127 112 122 C122 117 132 127 142 122 C152 117 162 127 176 122"/>
+    </g>
+    <g ${CORTE}>
+      <path d="M106 58 L115 56 M106 70 L116 69 M107 82 L115 82 M107 94 L113 94"/>
+      <path d="M60 106 C76 100 92 99 104 100"/>
+      <path d="M70 34 C80 32 90 34 98 38 M150 36 C140 32 130 33 120 38"/>
+    </g>`,
 };
 
 function gravuraSVG(cat) {

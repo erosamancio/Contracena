@@ -4,7 +4,13 @@
   const CHAVE = 'contracena.v1';
   const RECENTES = 30;
   const CENAS_MARATONA = 5;
-  const CORES = { capa: '#F4C531', rotina: '#7FC9B4', encontro: '#F4A3BE', novela: '#E0553A', trabalho: '#7FA6E8', absurdo: '#B4D84A', picante: '#F08A3A', quente: '#F2706B', tinta: '#15100E' };
+  const CORES = { capa: '#F4C531', rotina: '#7FC9B4', encontro: '#F4A3BE', novela: '#E0553A', trabalho: '#7FA6E8', absurdo: '#B4D84A', picante: '#F08A3A', quente: '#F2706B',
+    ape: '#C3A6E6', balcao: '#E3B778', plano: '#A9B9C2', noar: '#6FD3E0', perdidos: '#8FCB8A', tinta: '#15100E' };
+
+  // o modo Dupla entra no mesmo baralho, marcado com v: 'dupla'
+  Object.entries(CATEGORIAS_DUPLA).forEach(([k, v]) => { CATEGORIAS[k] = { ...v, v: 'dupla' }; });
+  CENAS_DUPLA.forEach((c) => CENAS.push({ ...c, ela: c.a, ele: c.b }));
+  const versaoDe = (k) => CATEGORIAS[k]?.v || 'casal';
 
   const idDe = (c) => c.c + ':' + c.t;
   const PORID = new Map(CENAS.map((c) => [idDe(c), c]));
@@ -13,7 +19,9 @@
 
   // ── estado salvo ──
   const padrao = () => ({
+    versao: 'casal',
     nomes: { ela: '', ele: '' },
+    nomesDupla: { ela: '', ele: '' },
     cats: Object.fromEntries(Object.entries(CATEGORIAS).map(([k, v]) => [k, !v.off])),
     modo: 'rapida',
     tempo: 180,
@@ -25,6 +33,16 @@
   let salvo;
   try { salvo = Object.assign(padrao(), JSON.parse(localStorage.getItem(CHAVE)) || {}); }
   catch { salvo = padrao(); }
+  // categorias novas ganham o valor padrão em quem já tinha jogo salvo
+  Object.entries(CATEGORIAS).forEach(([k, v]) => { if (!(k in salvo.cats)) salvo.cats[k] = !v.off; });
+  if (!salvo.nomesDupla) salvo.nomesDupla = { ela: '', ele: '' };
+  if (salvo.versao !== 'dupla') salvo.versao = 'casal';
+
+  // Picante e Mais quentes ficam atrás da cortina. A cortina abre com a
+  // sequência secreta na capa e fecha sozinha quando o app é fechado.
+  const CHAVE_CORTINA = 'contracena.cortina';
+  let cortina = false;
+  try { cortina = sessionStorage.getItem(CHAVE_CORTINA) === '1'; } catch {}
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvo)); } catch {} };
 
   // ── estado da rodada ──
@@ -51,7 +69,11 @@
   window.addEventListener('resize', ajustarTitulos);
   document.fonts?.ready.then(ajustarTitulos);
 
-  const nome = (q) => salvo.nomes[q] || (q === 'ela' ? 'Ela' : 'Ele');
+  const NOMES_PADRAO = { casal: { ela: 'Ela', ele: 'Ele' }, dupla: { ela: 'Fulano', ele: 'Sicrano' } };
+  const nomesDaVersao = () => (salvo.versao === 'dupla' ? salvo.nomesDupla : salvo.nomes);
+  const nome = (q) => nomesDaVersao()[q] || NOMES_PADRAO[salvo.versao][q];
+  // troca {A} e {B} dos textos do modo Dupla pelos nomes de quem joga
+  const encher = (t) => (t || '').replace(/\{A\}/g, nome('ela')).replace(/\{B\}/g, nome('ele'));
 
   // ── navegação ──
   let telaAtual = 'capa';
@@ -77,9 +99,10 @@
   }
 
   // ── sorteio ──
+  const catVisivel = (k) => !!CATEGORIAS[k] && versaoDe(k) === salvo.versao && (!CATEGORIAS[k].secreta || cortina);
   const catAtiva = (k) => {
     const d = CATEGORIAS[k]?.dentro;
-    return !!salvo.cats[k] && (!d || !!salvo.cats[d]);
+    return catVisivel(k) && !!salvo.cats[k] && (!d || !!salvo.cats[d]);
   };
   function ativas() { return CENAS.filter((c) => catAtiva(c.c)); }
 
@@ -129,8 +152,8 @@
     $('#cena-cat').textContent = cat.nome;
     $('#cena-titulo').textContent = cena.t;
     $('#cena-gravura').innerHTML = gravuraSVG(cena.c);
-    $('#cena-lugar').textContent = cena.l;
-    $('#cena-sit').textContent = cena.s;
+    $('#cena-lugar').textContent = encher(cena.l);
+    $('#cena-sit').textContent = encher(cena.s);
     $('#cena-troca').hidden = !segundaVez;
     pintarFav();
     pintarNomes();
@@ -164,9 +187,9 @@
     const p = papeis()[quem];
     $('#papel-passo').textContent = `Papel ${rodada.passo + 1} de 2`;
     $('#papel-nome').textContent = nome(quem);
-    $('#papel-quem').textContent = p[0];
-    $('#papel-quer').textContent = p[1];
-    $('#papel-seg').textContent = p[2];
+    $('#papel-quem').textContent = encher(p[0]);
+    $('#papel-quer').textContent = encher(p[1]);
+    $('#papel-seg').textContent = encher(p[2]);
     const prox = $('#btn-papel-prox');
     prox.disabled = !rodada.lidos[rodada.passo];
     prox.textContent = rodada.passo === 0 ? `Já li, passar para ${nome('ele')}` : 'Já li, começar a cena';
@@ -237,14 +260,15 @@
     let txt;
     if (rodada.cena.r && !rodada.revDaCena) { txt = rodada.cena.r; rodada.revDaCena = true; }
     else {
-      let livres = REVIRAVOLTAS.filter((r) => !rodada.revUsadas.has(r));
-      if (!livres.length) { rodada.revUsadas.clear(); livres = REVIRAVOLTAS; }
+      const lista = salvo.versao === 'dupla' ? REVIRAVOLTAS_DUPLA : REVIRAVOLTAS;
+      let livres = lista.filter((r) => !rodada.revUsadas.has(r));
+      if (!livres.length) { rodada.revUsadas.clear(); livres = lista; }
       txt = livres[Math.floor(Math.random() * livres.length)];
       rodada.revUsadas.add(txt);
     }
     const box = $('#reviravolta');
     box.hidden = true; void box.offsetWidth;
-    $('#rev-texto').textContent = txt;
+    $('#rev-texto').textContent = encher(txt);
     box.hidden = false;
     navigator.vibrate?.(60);
   }
@@ -254,8 +278,8 @@
     pararRelogio();
     const p = papeis();
     $('#fim-titulo').textContent = rodada.cena.t;
-    $('#seg-ela').textContent = p.ela[2];
-    $('#seg-ele').textContent = p.ele[2];
+    $('#seg-ela').textContent = encher(p.ela[2]);
+    $('#seg-ele').textContent = encher(p.ele[2]);
     const mar = salvo.modo === 'maratona';
     $('#bloco-vencedor').hidden = !mar;
     $$('#escolha-vencedor button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
@@ -334,11 +358,15 @@
 
   // ── capa ──
   function pintarCapa() {
+    document.body.dataset.versao = salvo.versao;
+    $$('[data-versao]').forEach((b) => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.versao === salvo.versao)); });
+    $('#capa-clima').classList.remove('cortina');
     pintarNomes();
-    const nomes = Object.entries(CATEGORIAS).filter(([k]) => catAtiva(k)).map(([, v]) => v.nome);
+    const visiveis = Object.keys(CATEGORIAS).filter(catVisivel);
+    const nomes = visiveis.filter(catAtiva).map((k) => CATEGORIAS[k].nome);
     let clima;
     if (!nomes.length) clima = 'Nenhum tipo de cena escolhido. Toque em Clima da noite.';
-    else if (nomes.length === Object.keys(CATEGORIAS).length) clima = 'Hoje vale tudo, até as mais quentes.';
+    else if (nomes.length === visiveis.length) clima = catAtiva('quente') ? 'Hoje vale tudo, até as mais quentes.' : 'Hoje vale tudo.';
     else clima = 'Hoje: ' + (nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0]) + '.';
     const modos = { rapida: '', maratona: ' Modo maratona.', troca: ' Com troca de papéis.' };
     $('#capa-clima').textContent = clima + modos[salvo.modo];
@@ -348,11 +376,15 @@
   // ── clima ──
   const CHECK = '<svg viewBox="0 0 24 24"><path d="M4 12 L10 18 L20 6"/></svg>';
   function pintarClima() {
-    $('#nome-ela').value = salvo.nomes.ela;
-    $('#nome-ele').value = salvo.nomes.ele;
+    const dupla = salvo.versao === 'dupla';
+    ['ela', 'ele'].forEach((q, i) => {
+      $('#nome-' + q).value = nomesDaVersao()[q];
+      $('#nome-' + q).placeholder = NOMES_PADRAO[salvo.versao][q];
+      $('#rot-' + q).textContent = dupla ? (i ? 'Segundo nome' : 'Primeiro nome') : NOMES_PADRAO.casal[q];
+    });
     const totais = {};
     CENAS.forEach((c) => { totais[c.c] = (totais[c.c] || 0) + 1; });
-    $('#lista-cats').innerHTML = Object.entries(CATEGORIAS).map(([k, v]) => v.dentro ? `
+    $('#lista-cats').innerHTML = Object.entries(CATEGORIAS).filter(([k]) => catVisivel(k)).map(([k, v]) => v.dentro ? `
       <li class="cat cat-sub ${salvo.cats[v.dentro] ? '' : 'inativa'}" data-dentro="${v.dentro}"><label style="--cor:var(--p-${k})">
         <input type="checkbox" value="${k}" ${salvo.cats[k] ? 'checked' : ''} ${salvo.cats[v.dentro] ? '' : 'tabindex="-1"'}>
         <span><b>Incluir as mais quentes (+18)</b><i>${v.sub}</i></span>
@@ -378,29 +410,67 @@
   $('#op-modo').addEventListener('change', (e) => { salvo.modo = e.target.value; rodada.maratona = { n: 0, ela: 0, ele: 0 }; guardar(); });
   $('#op-tempo').addEventListener('change', (e) => { salvo.tempo = +e.target.value; guardar(); });
   ['ela', 'ele'].forEach((q) => {
-    $('#nome-' + q).addEventListener('input', (e) => { salvo.nomes[q] = e.target.value.trim(); guardar(); pintarNomes(); });
+    $('#nome-' + q).addEventListener('input', (e) => { nomesDaVersao()[q] = e.target.value.trim(); guardar(); pintarNomes(); });
   });
 
   // ── repertório ──
   function itemCena(id, extra) {
-    const c = PORID.get(id); if (!c) return '';
+    const c = PORID.get(id); if (!c || !catVisivel(c.c)) return '';
     return `<li><button data-abrir="${encodeURIComponent(id)}"><span>${c.t}</span><small>${extra || CATEGORIAS[c.c].nome}</small></button></li>`;
   }
   function pintarRepertorio() {
     const jog = new Set(salvo.hist);
-    $('#lista-restam').innerHTML = Object.entries(CATEGORIAS).filter(([k, v]) => !v.dentro || catAtiva(k)).map(([k, v]) => {
+    $('#lista-restam').innerHTML = Object.entries(CATEGORIAS).filter(([k, v]) => catVisivel(k) && (!v.dentro || catAtiva(k))).map(([k, v]) => {
       const todas = CENAS.filter((c) => c.c === k);
       const faltam = todas.filter((c) => !jog.has(idDe(c))).length;
       return `<li style="--cor:var(--p-${k})"><span class="amostra" aria-hidden="true">${iconeSVG(k)}</span><span>${v.nome}</span><b>${faltam} de ${todas.length}</b></li>`;
     }).join('');
     $('#lista-favs').innerHTML = salvo.favs.map((id) => itemCena(id)).join('') || '<li class="vazio">Toque no coração de uma cena para guardar aqui.</li>';
-    const ult = salvo.hist.slice(-15).reverse();
+    const ult = salvo.hist.filter((id) => catVisivel(PORID.get(id)?.c)).slice(-15).reverse();
     $('#lista-hist').innerHTML = ult.map((id) => itemCena(id, '★'.repeat(salvo.notas[id] || 0) || CATEGORIAS[PORID.get(id)?.c]?.nome)).join('') || '<li class="vazio">Nenhuma cena jogada ainda.</li>';
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-abrir]');
     if (a) { abrirCena(PORID.get(decodeURIComponent(a.dataset.abrir))); }
   });
+
+  // ── casal ou dupla ──
+  function escolherVersao(v) {
+    if (v === salvo.versao) return;
+    salvo.versao = v;
+    guardar();
+    rodada.maratona = { n: 0, ela: 0, ele: 0 };
+    rodada.pulados = [];
+    rodada.revUsadas.clear();
+    pintarCapa();
+    ajustarTitulos();
+  }
+
+  // ── a cortina ──
+  // Na capa do modo Casal: tocar no nome dela, duas vezes no dele e de novo
+  // no dela. A mesma sequência fecha a cortina.
+  const SENHA = ['ela', 'ele', 'ele', 'ela'];
+  let toques = [];
+  let ultimoToque = 0;
+  $('.capa-peleja').addEventListener('click', (e) => {
+    const b = e.target.closest('b');
+    if (!b || salvo.versao !== 'casal') return;
+    const agora = Date.now();
+    if (agora - ultimoToque > 1500) toques = [];
+    ultimoToque = agora;
+    toques = toques.concat(b.classList.contains('n-ela') ? 'ela' : 'ele').slice(-SENHA.length);
+    if (toques.join() === SENHA.join()) { toques = []; alternarCortina(); }
+  });
+  function alternarCortina() {
+    cortina = !cortina;
+    try { if (cortina) sessionStorage.setItem(CHAVE_CORTINA, '1'); else sessionStorage.removeItem(CHAVE_CORTINA); } catch {}
+    rodada.pulados = [];
+    pintarCapa();
+    navigator.vibrate?.(cortina ? [30, 60, 30] : 40);
+    const aviso = $('#capa-clima');
+    aviso.textContent = cortina ? 'Cortina aberta. O Picante está em Clima da noite.' : 'Cortina fechada.';
+    aviso.classList.remove('cortina'); void aviso.offsetWidth; aviso.classList.add('cortina');
+  }
 
   // ── ações ──
   const ACOES = {
@@ -422,6 +492,8 @@
     },
   };
   document.addEventListener('click', (e) => {
+    const v = e.target.closest('button[data-versao]');
+    if (v) { escolherVersao(v.dataset.versao); return; }
     const a = e.target.closest('[data-acao]');
     if (a && ACOES[a.dataset.acao]) { ACOES[a.dataset.acao](); return; }
     const n = e.target.closest('[data-ir]');
