@@ -15,6 +15,11 @@
   --p-absurdo: #B4D84A;
   --p-picante: #F08A3A;
   --p-quente: #F2706B;
+  --p-ape: #C3A6E6;
+  --p-balcao: #E3B778;
+  --p-plano: #A9B9C2;
+  --p-noar: #6FD3E0;
+  --p-perdidos: #8FCB8A;
   --papel: var(--p-capa);
   --serif: 'Alegreya', Georgia, serif;
   --tipo: 'Alfa Slab One', 'Rockwell Extra Bold', serif;
@@ -30,6 +35,11 @@ body[data-cor="trabalho"] { --papel: var(--p-trabalho); }
 body[data-cor="absurdo"]  { --papel: var(--p-absurdo); }
 body[data-cor="picante"]  { --papel: var(--p-picante); }
 body[data-cor="quente"]   { --papel: var(--p-quente); }
+body[data-cor="ape"]      { --papel: var(--p-ape); }
+body[data-cor="balcao"]   { --papel: var(--p-balcao); }
+body[data-cor="plano"]    { --papel: var(--p-plano); }
+body[data-cor="noar"]     { --papel: var(--p-noar); }
+body[data-cor="perdidos"] { --papel: var(--p-perdidos); }
 body[data-cor="tinta"]    { --papel: var(--p-capa); }
 
 * { box-sizing: border-box; }
@@ -160,6 +170,22 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .capa-peleja b, .cena-peleja b { font-family: var(--tipo); font-weight: 400; font-size: 1.12em; text-transform: uppercase; }
 .capa-clima { margin: 6px 0 0; text-align: center; font-size: 16px; font-style: italic; text-wrap: balance; }
 .tela-capa .acoes { margin-top: auto; }
+body[data-versao="casal"] .capa-dupla, body[data-versao="dupla"] .capa-casal { display: none; }
+.capa-peleja b { -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* casal ou dupla: duas chapas lado a lado, a escolhida entintada */
+.versao { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 280px); margin: 18px auto 0; border: 2.5px solid var(--tinta); }
+.versao button {
+  min-height: 46px; padding: 0 12px;
+  background: transparent; color: var(--tinta);
+  border: 0; border-radius: 0;
+  font-family: var(--tipo); font-weight: 400; font-size: 17px; text-transform: uppercase; letter-spacing: .03em;
+  cursor: pointer; transition: background-color .2s, color .2s;
+}
+.versao button + button { border-left: 2.5px solid var(--tinta); }
+.versao button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.versao button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.capa-clima.cortina { animation: carimbo .5s cubic-bezier(.2,.8,.2,1); }
 .instalar { align-self: center; font-size: 15px; font-weight: 400; }
 
 /* ── clima ── */

@@ -1,5 +1,5 @@
-const VERSAO = 'contracena-v3';
-const ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'cenas.js', 'gravuras.js', 'manifest.webmanifest',
+const VERSAO = 'contracena-v4';
+const ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'cenas.js', 'cenas-dupla.js', 'gravuras.js', 'manifest.webmanifest',
   'fonts/AlfaSlabOne-400.woff2', 'fonts/Alegreya-400.woff2', 'fonts/Alegreya-400i.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS))); self.skipWaiting(); });

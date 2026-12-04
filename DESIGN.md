@@ -4,7 +4,9 @@ Cada tela é um folheto de cordel. O papel colorido ocupa a tela inteira e a tin
 
 ## Cores
 - Tinta: `#15100E` (texto, gravuras, botões principais, verso do folheto no papel secreto)
-- Papéis por categoria: capa `#F4C531`, Casados há 20 anos `#7FC9B4`, Primeiro encontro `#F4A3BE`, Novela das nove `#E0553A`, Expediente `#7FA6E8`, Absurdo `#B4D84A`, Picante `#F08A3A`
+- Papéis por categoria: capa `#F4C531`, Casados há 20 anos `#7FC9B4`, Primeiro encontro `#F4A3BE`, Novela das nove `#E0553A`, Expediente `#7FA6E8`, Absurdo `#B4D84A`, Picante `#F08A3A`, Mais quentes `#F2706B`
+- Papéis do modo Dupla: Dividindo o apê `#C3A6E6`, Do outro lado do balcão `#E3B778`, Plano infalível `#A9B9C2`, No ar `#6FD3E0`, Perdidos `#8FCB8A`
+- Na capa, `body[data-versao]` troca a gravura: o casal de perfil no modo Casal, as duas máscaras do teatro no modo Dupla. O seletor Casal/Dupla é um par de chapas com a escolhida entintada.
 - O `body[data-cor]` troca `--papel`; o `theme-color` acompanha.
 
 ## Tipos
